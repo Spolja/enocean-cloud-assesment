@@ -11,3 +11,9 @@ Format per entry:
 - **Modifications made:** (what you changed from the AI output)
 - **Files affected:** (list of files)
 -->
+
+28.04.2026 - Initial project exploration
+- **Tool used:** Claude Code
+- **What was generated:** intro.md
+- **Modifications made:** None
+- **Files affected:** intro.md
