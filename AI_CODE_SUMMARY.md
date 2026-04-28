@@ -17,9 +17,3 @@ Format per entry:
 - **What was generated:** intro.md
 - **Modifications made:** None
 - **Files affected:** intro.md
-
-28.04.2026 - Add seeder script for generating data
-- **Tool used:** Claude Code
-- **What was generated:** scripts/seed-data.ts
-- **Modifications made:** None
-- **Files affected:** scripts/seed-data.ts
