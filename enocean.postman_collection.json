@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "EnOcean Assessment API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",  "value": "http://localhost:3000", "type": "string" },
+    { "key": "deviceId", "value": "device-001",            "type": "string" },
+    { "key": "fromTs",   "value": "",                      "type": "string" },
+    { "key": "toTs",     "value": "",                      "type": "string" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Keep fromTs/toTs covering the last 2 hours so they always match seeded data.",
+          "pm.collectionVariables.set('toTs',   Date.now());",
+          "pm.collectionVariables.set('fromTs', Date.now() - 2 * 60 * 60 * 1000);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Device History",
+      "item": [
+        {
+          "name": "All history (defaults)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"]
+            }
+          }
+        },
+        {
+          "name": "Filter by sensor",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?sensor=temperature",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [{ "key": "sensor", "value": "temperature" }]
+            }
+          }
+        },
+        {
+          "name": "Paginate — page 1, limit 5",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?page=1&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [
+                { "key": "page",  "value": "1" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Paginate — page 2, limit 5",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?page=2&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [
+                { "key": "page",  "value": "2" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Timestamp range (last 2h)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?from={{fromTs}}&to={{toTs}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [
+                { "key": "from", "value": "{{fromTs}}" },
+                { "key": "to",   "value": "{{toTs}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "All params combined",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?sensor=temperature&from={{fromTs}}&to={{toTs}}&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [
+                { "key": "sensor", "value": "temperature" },
+                { "key": "from",   "value": "{{fromTs}}" },
+                { "key": "to",     "value": "{{toTs}}" },
+                { "key": "page",   "value": "1" },
+                { "key": "limit",  "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Device with no data",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/device-does-not-exist/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "device-does-not-exist", "history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sensor Aggregation",
+      "item": [
+        {
+          "name": "Aggregate — 1m interval",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}&interval=1m",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "1m" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — 5m interval",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}&interval=5m",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "5m" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — 1h interval",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}&interval=1h",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "1h" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — 1d interval",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}&interval=1d",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "1d" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — humidity 5m",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/humidity/aggregate?from={{fromTs}}&to={{toTs}}&interval=5m",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "humidity", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "5m" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — no data in range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/device-does-not-exist/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}&interval=1h",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "device-does-not-exist", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "1h" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Errors",
+      "item": [
+        {
+          "name": "History — limit > 200 → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?limit=201",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [{ "key": "limit", "value": "201" }]
+            }
+          }
+        },
+        {
+          "name": "History — page = 0 → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?page=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [{ "key": "page", "value": "0" }]
+            }
+          }
+        },
+        {
+          "name": "History — from > to → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/history?from={{toTs}}&to={{fromTs}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "history"],
+              "query": [
+                { "key": "from", "value": "{{toTs}}" },
+                { "key": "to",   "value": "{{fromTs}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — missing interval → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from", "value": "{{fromTs}}" },
+                { "key": "to",   "value": "{{toTs}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — invalid interval → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?from={{fromTs}}&to={{toTs}}&interval=30m",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "from",     "value": "{{fromTs}}" },
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "30m" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aggregate — missing from → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/devices/{{deviceId}}/sensors/temperature/aggregate?to={{toTs}}&interval=5m",
+              "host": ["{{baseUrl}}"],
+              "path": ["devices", "{{deviceId}}", "sensors", "temperature", "aggregate"],
+              "query": [
+                { "key": "to",       "value": "{{toTs}}" },
+                { "key": "interval", "value": "5m" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
