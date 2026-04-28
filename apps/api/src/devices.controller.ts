@@ -1,13 +1,20 @@
 import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
+import { ZodError } from 'zod';
 
 import { DevicesService } from './devices.service';
+import { getAggregateSchema, GetAggregateType, INTERVAL_MS } from './types/get-aggregate.type';
+import { getHistorySchema, GetHistoryType } from './types/get-history.type';
 
-const INTERVALS: Record<string, number> = {
-  '1m': 60_000,
-  '5m': 300_000,
-  '1h': 3_600_000,
-  '1d': 86_400_000,
-};
+function parseOrThrow<T>(schema: { parse: (v: unknown) => T }, data: unknown): T {
+  try {
+    return schema.parse(data);
+  } catch (err) {
+    if (err instanceof ZodError) {
+      throw new BadRequestException(err.issues.map((i) => i.message).join('; '));
+    }
+    throw err;
+  }
+}
 
 @Controller('devices')
 export class DevicesController {
@@ -22,32 +29,15 @@ export class DevicesController {
     @Query('page') pageStr?: string,
     @Query('limit') limitStr?: string,
   ) {
-    const page = pageStr !== undefined ? parseInt(pageStr, 10) : 1;
-    const limit = limitStr !== undefined ? parseInt(limitStr, 10) : 50;
+    const params: GetHistoryType = parseOrThrow(getHistorySchema, {
+      sensor,
+      from: fromStr,
+      to: toStr,
+      page: pageStr,
+      limit: limitStr,
+    });
 
-    if (!Number.isInteger(page) || page < 1) {
-      throw new BadRequestException('page must be a positive integer');
-    }
-    if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
-      throw new BadRequestException('limit must be between 1 and 200');
-    }
-
-    let from: number | undefined;
-    let to: number | undefined;
-
-    if (fromStr !== undefined) {
-      from = parseInt(fromStr, 10);
-      if (!Number.isFinite(from)) throw new BadRequestException('from must be a valid timestamp');
-    }
-    if (toStr !== undefined) {
-      to = parseInt(toStr, 10);
-      if (!Number.isFinite(to)) throw new BadRequestException('to must be a valid timestamp');
-    }
-    if (from !== undefined && to !== undefined && from > to) {
-      throw new BadRequestException('from must be less than or equal to to');
-    }
-
-    return this.devicesService.getHistory(deviceId, { sensor, from, to, page, limit });
+    return this.devicesService.getHistory(deviceId, params);
   }
 
   @Get(':deviceId/sensors/:sensor/aggregate')
@@ -58,22 +48,16 @@ export class DevicesController {
     @Query('to') toStr?: string,
     @Query('interval') interval?: string,
   ) {
-    if (!fromStr || !toStr || !interval) {
-      throw new BadRequestException('from, to, and interval are required');
-    }
+    const params: GetAggregateType = parseOrThrow(getAggregateSchema, {
+      from: fromStr,
+      to: toStr,
+      interval,
+    });
 
-    const intervalMs = INTERVALS[interval];
-    if (!intervalMs) {
-      throw new BadRequestException('interval must be one of: 1m, 5m, 1h, 1d');
-    }
-
-    const from = parseInt(fromStr, 10);
-    const to = parseInt(toStr, 10);
-
-    if (!Number.isFinite(from)) throw new BadRequestException('from must be a valid timestamp');
-    if (!Number.isFinite(to)) throw new BadRequestException('to must be a valid timestamp');
-    if (from > to) throw new BadRequestException('from must be less than or equal to to');
-
-    return this.devicesService.getAggregate(deviceId, sensor, { from, to, intervalMs });
+    return this.devicesService.getAggregate(deviceId, sensor, {
+      from: params.from,
+      to: params.to,
+      intervalMs: INTERVAL_MS[params.interval],
+    });
   }
 }

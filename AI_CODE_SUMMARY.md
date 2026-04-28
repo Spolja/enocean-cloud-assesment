@@ -17,3 +17,13 @@ Format per entry:
 - **What was generated:** intro.md
 - **Modifications made:** None
 - **Files affected:** intro.md
+
+28.04.2026 - Zod validation for API query params
+- **Tool used:** Claude Code
+- **What was generated:** Zod schemas for `GET /devices/:deviceId/history` and `GET /devices/:deviceId/sensors/:sensor/aggregate` query parameters; a shared `parseOrThrow` helper in the controller that converts `ZodError` to `BadRequestException`
+- **Modifications made:** Renamed exports (`addHistorySchema` → `getHistorySchema`, `AddHistoryType` → `GetHistoryType`) to match project naming conventions
+- **Files affected:**
+  - `apps/api/src/types/get-history.type.ts` (created)
+  - `apps/api/src/types/get-aggregate.type.ts` (created)
+  - `apps/api/src/devices.controller.ts`
+  - `apps/api/src/__tests__/devices.controller.spec.ts`
