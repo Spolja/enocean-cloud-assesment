@@ -66,10 +66,17 @@ export class MongoWriterService implements OnModuleInit, OnModuleDestroy {
 
     const updateFields: Record<string, any> = { updatedAt: now };
     for (const [sensor, data] of Object.entries(sensorUpdates)) {
-      updateFields[`sensors.${sensor}`] = data;
+      const existingPath = `$sensors.${sensor}`;
+      updateFields[`sensors.${sensor}`] = {
+        $cond: [
+          { $gt: [data.ts, { $ifNull: [`${existingPath}.ts`, -1] }] },
+          data,
+          { $ifNull: [existingPath, data] },
+        ],
+      };
     }
 
-    await this.latestCol.updateOne({ _id: deviceId }, { $set: updateFields }, { upsert: true });
+    await this.latestCol.updateOne({ _id: deviceId }, [{ $set: updateFields }], { upsert: true });
 
     logger.debug(`Flushed ${events.length} events for ${deviceId}`);
   }

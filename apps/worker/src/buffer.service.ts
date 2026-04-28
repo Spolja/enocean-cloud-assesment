@@ -2,6 +2,7 @@ import { AppConfig, BufferEntry, Logger, SensorEvent } from '@enocean/common';
 import { Inject, Injectable } from '@nestjs/common';
 
 import { MongoWriterService } from './mongo-writer.service';
+import {clearTimeout} from "node:timers";
 
 const logger = new Logger('buffer-service');
 
@@ -69,10 +70,17 @@ export class BufferService {
    */
   async flush(deviceId: string): Promise<void> {
     const buffer = this.buffers.get(deviceId);
-    const items = buffer?.items;
-    if (!items?.length) return;
+    if (!buffer?.items.length) {
+      return;
+    }
 
-    const toFlush = items;
+    const toFlush = [...buffer.items];
+    buffer.items = []
+
+    if(buffer.timer){
+      clearTimeout(buffer.timer)
+      buffer.timer = null
+    }
 
     logger.debug(`Flushing ${toFlush.length} events for ${deviceId}`);
 
@@ -84,13 +92,6 @@ export class BufferService {
       await this.mongoWriter.writeEvents(deviceId, toFlush);
     } catch (err) {
       logger.error(`Flush failed for ${deviceId}: ${(err as Error).message}`);
-      return;
-    }
-    items.length = 0;
-
-    if (buffer?.timer) {
-      clearTimeout(buffer.timer);
-      buffer.timer = null;
     }
   }
 
